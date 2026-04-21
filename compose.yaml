@@ -1,0 +1,43 @@
+name: ai-agents-compose-stack
+
+services:
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
+    container_name: aspire-dashboard
+    environment:
+      # Dashboard UI listens here
+      ASPNETCORE_URLS: "http://+:18888"
+      # OTLP ingestion (gRPC). Set to anonymous for local dev — DO NOT do this in production.
+      DASHBOARD__OTLP__AUTHMODE: "Unsecured"
+      DASHBOARD__FRONTEND__AUTHMODE: "Unsecured"
+    ports:
+      - "18888:18888"     # Dashboard UI
+      - "18889:18889"     # OTLP gRPC receiver
+    networks:
+      - otel-net
+    restart: unless-stopped
+
+  workflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-workflow:latest
+    container_name: agent-workflow
+    env_file:
+      - .env
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://aspire-dashboard:18889"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
+      OTEL_SERVICE_NAME: "agent-workflow"
+    depends_on:
+      aspire-dashboard:
+        condition: service_started
+    networks:
+      - otel-net
+    stdin_open: true
+    tty: true
+
+networks:
+  otel-net:
+    driver: bridge

@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+.git/
+.github/
+.devcontainer/
+.env
+.env.*
+!.env.example
+*.md
+README.md
+LICENSE
