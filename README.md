@@ -6,6 +6,8 @@
 [![Aspire Dashboard](https://img.shields.io/badge/Aspire_Dashboard-9.0-5C2D91?logo=microsoft&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/dashboard/overview)
 [![Agent Framework](https://img.shields.io/badge/Microsoft_Agent_Framework-preview-0078D4?logo=microsoft&logoColor=white)](https://github.com/microsoft/agent-framework)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Publish Docker image to GHCR](https://github.com/ppiova/ai-agents-compose-stack/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/ppiova/ai-agents-compose-stack/actions/workflows/docker-publish.yml)
+[![GHCR](https://img.shields.io/badge/GHCR-ghcr.io%2Fppiova%2Fai--agents--compose--stack-181717?logo=github&logoColor=white)](https://github.com/ppiova/ai-agents-compose-stack/pkgs/container/ai-agents-compose-stack)
 
 A **Researcher → Writer** sequential workflow built with **Microsoft Agent Framework**, fully containerized, with **OpenTelemetry traces, metrics and logs** shipped to a standalone **Aspire Dashboard** — all orchestrated by **Docker Compose**.
 
@@ -51,6 +53,29 @@ Everything joined by a private `otel-net` bridge network. Ports `18888` (UI) and
 
 - Docker Desktop (or Docker Engine + Compose v2)
 - An Azure OpenAI resource with a chat deployment (e.g. `gpt-4o-mini`)
+
+---
+
+## Pull from GHCR (skip the build)
+
+The workflow image ships multi-arch (`linux/amd64` + `linux/arm64`) with SBOM and provenance. Reference it in `compose.yaml` instead of building locally:
+
+```yaml
+services:
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
+    # ...unchanged
+
+  workflow:
+    image: ghcr.io/ppiova/ai-agents-compose-stack:latest
+    env_file: [.env]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://aspire-dashboard:18889"
+    depends_on: [aspire-dashboard]
+    networks: [otel-net]
+```
+
+See the published package at [ghcr.io/ppiova/ai-agents-compose-stack](https://github.com/ppiova/ai-agents-compose-stack/pkgs/container/ai-agents-compose-stack).
 
 ---
 
